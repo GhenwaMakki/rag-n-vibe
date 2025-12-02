@@ -22,10 +22,19 @@ sp = spotipy.Spotify(auth_manager=auth_manager)
 @tool
 def spotify_search(query: str) -> str:
     """
-    Search Spotify for tracks matching a user query
-    and return a formatted recommendation list.
+    Search Spotify for tracks matching a structured query string.
+    
+    The query should already encode:
+    - mood (e.g. sad, happy, chill, focus)
+    - genre hints (e.g. lofi, edm, piano, acoustic)
+    - extra constraints (e.g. instrumental, no vocals, gym, party)
+
+    The LLM will: 
+    - Call map_mood_to_features() to get a good 'query'
+    - Then call this tool with that query
+
     Args:
-        query (str): Natural language music request (artist, genre, mood).
+        query (str): a rich, LLM-constructed search string.
     Returns:
         str: A numbered list of recommended songs with artists.
     """
@@ -39,6 +48,10 @@ def spotify_search(query: str) -> str:
         f"{i+1}. {t['name']} — {t['artists'][0]['name']}"
         for i, t in enumerate(tracks)
     ])
+
+    print("SPOTIFY QUERY USED:", query)
+
+
     return f"Top Spotify results:\n{formatted}"
 
 # print(spotify_search.invoke({"query": "happy summer song"}))
